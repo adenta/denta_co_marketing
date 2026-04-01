@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_31_153000) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_01_171200) do
   create_table "action_mailbox_inbound_emails", id: { type: :string, limit: 36 }, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "message_checksum", null: false
@@ -46,6 +46,49 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_31_153000) do
     t.string "blob_id", limit: 36, null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "blog_notification_campaigns", id: { type: :string, limit: 36 }, force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "external_post_key", null: false
+    t.text "post_summary", null: false
+    t.string "post_title", null: false
+    t.string "post_url", null: false
+    t.datetime "sent_at"
+    t.string "trigger_source", default: "rake_task", null: false
+    t.datetime "updated_at", null: false
+    t.index ["external_post_key"], name: "index_blog_notification_campaigns_on_external_post_key", unique: true
+  end
+
+  create_table "blog_notification_deliveries", id: { type: :string, limit: 36 }, force: :cascade do |t|
+    t.datetime "attempted_at"
+    t.string "blog_notification_campaign_id", limit: 36, null: false
+    t.string "blog_subscription_id", limit: 36, null: false
+    t.datetime "created_at", null: false
+    t.string "failure_message"
+    t.datetime "sent_at"
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.index ["blog_notification_campaign_id", "blog_subscription_id"], name: "index_blog_notification_deliveries_on_campaign_and_subscription", unique: true
+    t.index ["blog_notification_campaign_id"], name: "idx_on_blog_notification_campaign_id_82bc88c4cf"
+    t.index ["blog_subscription_id"], name: "index_blog_notification_deliveries_on_blog_subscription_id"
+    t.index ["status"], name: "index_blog_notification_deliveries_on_status"
+  end
+
+  create_table "blog_subscriptions", id: { type: :string, limit: 36 }, force: :cascade do |t|
+    t.datetime "confirmation_sent_at"
+    t.datetime "confirmed_at"
+    t.datetime "created_at", null: false
+    t.string "email_address", null: false
+    t.integer "source", default: 0, null: false
+    t.integer "status", default: 0, null: false
+    t.string "subscribe_ip_address"
+    t.string "subscribe_user_agent"
+    t.datetime "unsubscribed_at"
+    t.datetime "updated_at", null: false
+    t.index ["email_address"], name: "index_blog_subscriptions_on_email_address", unique: true
+    t.index ["source"], name: "index_blog_subscriptions_on_source"
+    t.index ["status"], name: "index_blog_subscriptions_on_status"
   end
 
   create_table "chats", id: { type: :string, limit: 36 }, force: :cascade do |t|
@@ -136,6 +179,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_31_153000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "blog_notification_deliveries", "blog_notification_campaigns"
+  add_foreign_key "blog_notification_deliveries", "blog_subscriptions"
   add_foreign_key "chats", "models"
   add_foreign_key "chats", "users"
   add_foreign_key "messages", "chats"

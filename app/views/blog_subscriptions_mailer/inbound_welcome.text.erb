@@ -1,0 +1,6 @@
+You are subscribed to Denta blog updates.
+
+We received your message from <%= @blog_subscription.email_address %> and activated your subscription.
+
+Unsubscribe any time:
+<%= unsubscribe_blog_subscription_url(token: @blog_subscription.unsubscribe_token) %>

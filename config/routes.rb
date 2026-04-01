@@ -1,10 +1,16 @@
 Rails.application.routes.draw do
+  resource :blog_subscription, only: [] do
+    get :confirm
+    get :unsubscribe
+  end
+
   resource :session, only: [ :new ]
   resources :passwords, only: [ :new, :edit ], param: :token
   resources :chats, only: [ :index, :show ]
 
   namespace :api do
     namespace :v1 do
+      resources :blog_subscriptions, only: [ :create ]
       resource :developer_session, only: [ :create ]
       resource :session, only: [ :create, :destroy ]
       resources :passwords, only: [ :create, :update ], param: :token

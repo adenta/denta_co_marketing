@@ -1,0 +1,9 @@
+<%= @campaign.post_title %>
+
+<%= @campaign.post_summary %>
+
+Read the post:
+<%= @campaign.post_url %>
+
+Unsubscribe:
+<%= unsubscribe_blog_subscription_url(token: @blog_subscription.unsubscribe_token) %>
