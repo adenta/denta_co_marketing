@@ -93,6 +93,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_includes policy, "report-uri /csp-violation-reports"
     assert_match(/script-src 'self' https:\/\/challenges\.cloudflare\.com https:\/\/www\.youtube\.com blob: 'nonce-[^']+'/i, policy)
     assert_match(/style-src 'self' 'unsafe-inline' 'nonce-[^']+'/i, policy)
+    assert_includes policy, "style-src-attr 'unsafe-inline'"
     refute_includes policy, "nonce-''"
     refute_includes policy, "'unsafe-eval'"
   end

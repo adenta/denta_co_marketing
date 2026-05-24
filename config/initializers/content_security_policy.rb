@@ -26,11 +26,11 @@ Rails.application.configure do
     policy.report_uri "/csp-violation-reports" unless Rails.env.development?
     policy.script_src :self, turnstile_origin, youtube_origin
     policy.style_src :self, :unsafe_inline
+    policy.style_src_attr :unsafe_inline
 
     if Rails.env.development?
       policy.connect_src *policy.connect_src, vite_origin, vite_websocket_origin, vite_localhost_origin, vite_localhost_websocket_origin
       policy.script_src *policy.script_src, :unsafe_eval, vite_origin, vite_localhost_origin
-      policy.style_src *policy.style_src, :unsafe_inline
     end
 
     policy.script_src *policy.script_src, :blob if Rails.env.test?
