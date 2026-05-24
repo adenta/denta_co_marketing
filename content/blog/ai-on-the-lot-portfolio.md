@@ -9,6 +9,8 @@ tags:
 
 Seedance 2 was a game changer for AI video. When I got access in April, the first thing I messed around with was real estate. Some of my favorite samples are up at [Industrial Allusions](https://industrialallusions.com).
 
+{{ video url="https://f005.backblazeb2.com/file/mangrove-files/denta-co-marketing/blog/ai-on-the-lot/735-minna.mp4" }}
+
 After talking to a lot of Realtors, the need did not seem to be better listing videos. It was attention. Any time I said the words "daily social media content," eyes lit up. Sure, you *could* post listing videos on YouTube, but how do you stop people from scrolling long enough to actually watch?
 
 I think there is something to narrative content. The industry jargon seems to be "microdramas." You could make a little soap opera for your real estate agency and keep the story going every day. Then, when someone is looking for a house, they think, "Who was that real estate agent I saw on TikTok?"

@@ -22,6 +22,7 @@ Rails.application.configure do
     policy.frame_ancestors :none
     policy.frame_src :self, youtube_origin, "https://www.youtube-nocookie.com", turnstile_origin
     policy.img_src :self, :https, :data
+    policy.media_src :self, "https://f005.backblazeb2.com"
     policy.object_src :none
     policy.report_uri "/csp-violation-reports" unless Rails.env.development?
     policy.script_src :self, turnstile_origin, youtube_origin

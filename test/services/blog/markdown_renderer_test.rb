@@ -80,6 +80,22 @@ module Content
       assert_includes result.html, %(href="https://youtu.be/zBPc6Ims1Bc?si=W2pKuAq7oS6i1uHc&amp;t=1675")
     end
 
+    test "turns explicit video shortcodes into turbo mount embeds" do
+      result = MarkdownRenderer.new.render(<<~MARKDOWN)
+        Before
+
+        {{ video url="https://f005.backblazeb2.com/file/mangrove-files/denta-co-marketing/blog/ai-on-the-lot/735-minna.mp4" }}
+
+        After
+      MARKDOWN
+
+      assert_includes result.html, %(data-controller="turbo-mount-blog--video-embed")
+      assert_includes result.html, %(data-turbo-mount-blog--video-embed-component-value="blog/VideoEmbed")
+      assert_includes result.html, "735-minna.mp4"
+      assert_includes result.html, "<p>Before</p>"
+      assert_includes result.html, "<p>After</p>"
+    end
+
     test "raises for malformed youtube shortcodes" do
       error = assert_raises(MarkdownRenderer::ShortcodeError) do
         MarkdownRenderer.new.render(<<~MARKDOWN)
@@ -108,6 +124,16 @@ module Content
       end
 
       assert_includes error.message, "requires a valid YouTube URL"
+    end
+
+    test "raises for non-public video shortcode urls" do
+      error = assert_raises(MarkdownRenderer::ShortcodeError) do
+        MarkdownRenderer.new.render(<<~MARKDOWN)
+          {{ video url="https://example.com/video.mp4" }}
+        MARKDOWN
+      end
+
+      assert_includes error.message, "requires a valid public video URL"
     end
   end
 end
