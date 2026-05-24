@@ -7,7 +7,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes @response.body, "home/index"
     assert_includes @response.body, "<title>Andrew Denta</title>"
-    assert_includes @response.body, '<meta name="description" content="Building the AI future since 2021. Software is changing fast. It&#39;s exciting and terrifying. The rules you learned might already be outdated.">'
+    assert_includes @response.body, '<meta name="description" content="Software is changing fast. It&#39;s exciting and terrifying.">'
     assert_includes @response.body, '<link rel="canonical" href="http://example.com/">'
     assert_includes @response.body, '<link rel="alternate" type="application/atom+xml" title="Andrew Denta feed" href="http://example.com/feed.xml">'
     assert_includes @response.body, '<meta property="og:type" content="website">'
@@ -26,7 +26,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     refute_includes @response.body, "&quot;sign_up_path&quot;"
     refute_includes @response.body, "&quot;aboutPath&quot;:"
     refute_includes @response.body, "&quot;servicesPath&quot;:"
-    assert_includes @response.body, "&quot;title&quot;:&quot;I put agents in production.&quot;"
+    assert_includes @response.body, "&quot;title&quot;:&quot;AI Research and Development.&quot;"
     assert_includes @response.body, "&quot;trustedBy&quot;:{"
     assert_includes @response.body, "&quot;heading&quot;:&quot;Trusted by teams moving fast&quot;"
     assert_includes @response.body, "&quot;fixedLogoNames&quot;:[&quot;apex-ops&quot;,&quot;northstar-ai&quot;,&quot;summit-health&quot;]"

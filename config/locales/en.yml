@@ -50,8 +50,8 @@ en:
           label: "RSS"
   home:
     index:
-      title: "I put agents in production."
-      subtitle: "Building the AI future since 2021. Software is changing fast. It's exciting and terrifying. The rules you learned might already be outdated."
+      title: "AI Research and Development."
+      subtitle: "Software is changing fast. It's exciting and terrifying."
       trusted_by:
         heading: "Trusted by:"
         subtitle: "The same agent workflows behind launches, internal tools, and support systems at ambitious companies."
