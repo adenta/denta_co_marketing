@@ -32,7 +32,6 @@ module Content
       syntax_highlighter: nil
     }.freeze
     YOUTUBE_COMPONENT_NAME = "blog/YouTubeEmbed".freeze
-    VIDEO_COMPONENT_NAME = "blog/VideoEmbed".freeze
     YOUTUBE_HOSTS = %w[
       youtube.com
       www.youtube.com
@@ -40,8 +39,6 @@ module Content
       youtu.be
       www.youtu.be
     ].freeze
-    PUBLIC_VIDEO_HOST = "f005.backblazeb2.com".freeze
-    PUBLIC_VIDEO_PATH_PREFIX = "/file/mangrove-files/".freeze
 
     def render(markdown)
       raw_html = Commonmarker.to_html(markdown.to_s.encode("UTF-8"), options: OPTIONS, plugins: PLUGINS)
@@ -50,7 +47,7 @@ module Content
 
       sanitized_html = sanitize(fragment.to_html, tags: ALLOWED_TAGS, attributes: ALLOWED_ATTRIBUTES)
       sanitized_fragment = Nokogiri::HTML::DocumentFragment.parse(sanitized_html)
-      replace_content_embeds!(sanitized_fragment)
+      replace_youtube_embeds!(sanitized_fragment)
       decorate_headings!(sanitized_fragment)
 
       RenderedContent.new(
@@ -64,15 +61,14 @@ module Content
     include ERB::Util
 
     YOUTUBE_SHORTCODE_NAME = "youtube".freeze
-    VIDEO_SHORTCODE_NAME = "video".freeze
     SHORTCODE_REGEX = /\A\{\{\s*(?<name>[a-z0-9_-]+)(?:\s+url=(?<quote>["“])(?<url>.+?)(?<closing_quote>["”]))?\s*\}\}\z/.freeze
 
-    def replace_content_embeds!(fragment)
+    def replace_youtube_embeds!(fragment)
       fragment.css("p").each do |paragraph|
         shortcode = shortcode_for(paragraph)
         next unless shortcode
 
-        paragraph.replace(turbo_mount_html(shortcode.fetch(:component), props: { url: shortcode.fetch(:url) }))
+        paragraph.replace(turbo_mount_html(YOUTUBE_COMPONENT_NAME, props: { url: shortcode.fetch(:url) }))
       end
     end
 
@@ -85,24 +81,13 @@ module Content
       raise ShortcodeError, %(Invalid content shortcode: #{text}) unless match
 
       name = match[:name]
-      raise ShortcodeError, %(Unsupported content shortcode "#{name}") unless [ YOUTUBE_SHORTCODE_NAME, VIDEO_SHORTCODE_NAME ].include?(name)
-      raise ShortcodeError, %(#{shortcode_label(name)} shortcode must include a url: #{text}) if match[:url].blank?
+      raise ShortcodeError, %(Unsupported content shortcode "#{name}") unless name == YOUTUBE_SHORTCODE_NAME
+      raise ShortcodeError, %(YouTube shortcode must include a url: #{text}) if match[:url].blank?
 
       url = match[:url]
-      case name
-      when YOUTUBE_SHORTCODE_NAME
-        raise ShortcodeError, %(YouTube shortcode requires a valid YouTube URL: #{url}) unless youtube_url?(url)
+      raise ShortcodeError, %(YouTube shortcode requires a valid YouTube URL: #{url}) unless youtube_url?(url)
 
-        { component: YOUTUBE_COMPONENT_NAME, url: }
-      when VIDEO_SHORTCODE_NAME
-        raise ShortcodeError, %(Video shortcode requires a valid public video URL: #{url}) unless public_video_url?(url)
-
-        { component: VIDEO_COMPONENT_NAME, url: }
-      end
-    end
-
-    def shortcode_label(name)
-      name == YOUTUBE_SHORTCODE_NAME ? "YouTube" : "Video"
+      { url: }
     end
 
     def youtube_url?(value)
@@ -110,17 +95,6 @@ module Content
       return false unless uri.is_a?(URI::HTTP) || uri.is_a?(URI::HTTPS)
 
       YOUTUBE_HOSTS.include?(uri.host.to_s.downcase)
-    rescue URI::InvalidURIError
-      false
-    end
-
-    def public_video_url?(value)
-      uri = URI.parse(value.to_s)
-      return false unless uri.is_a?(URI::HTTPS)
-      return false unless uri.host.to_s.downcase == PUBLIC_VIDEO_HOST
-      return false unless uri.path.to_s.start_with?(PUBLIC_VIDEO_PATH_PREFIX)
-
-      File.extname(uri.path).downcase == ".mp4"
     rescue URI::InvalidURIError
       false
     end

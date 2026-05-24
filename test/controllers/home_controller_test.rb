@@ -89,7 +89,6 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_includes policy, "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com"
     assert_includes policy, "https://challenges.cloudflare.com"
     assert_includes policy, "img-src 'self' https: data:"
-    assert_includes policy, "media-src 'self' https://f005.backblazeb2.com"
     assert_includes policy, "object-src 'none'"
     assert_includes policy, "report-uri /csp-violation-reports"
     assert_match(/script-src 'self' https:\/\/challenges\.cloudflare\.com https:\/\/www\.youtube\.com blob: 'nonce-[^']+'/i, policy)
