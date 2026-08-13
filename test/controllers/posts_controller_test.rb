@@ -12,6 +12,19 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_includes @response.body, "turbo-mount-blog--you-tube-embed"
     assert_includes @response.body, "8IkufN4_Tr0"
     assert_includes @response.body, "Back to writing"
+
+    document = Nokogiri::HTML(@response.body)
+    policy_nonce = response.headers.fetch("Content-Security-Policy").match(/'nonce-([^']+)'/).captures.first
+    meta_nonce = document.at_css('meta[name="csp-nonce"]')["content"]
+    inline_scripts = document.css("script:not([src])")
+    structured_data_scripts = document.css('script[type="application/ld+json"]')
+    theme_script = inline_scripts.find { |script| script.text.include?("denta-theme") }
+
+    assert_equal policy_nonce, meta_nonce
+    assert_predicate structured_data_scripts, :any?
+    assert_equal policy_nonce, theme_script["nonce"]
+    assert structured_data_scripts.all? { |script| script["nonce"] == policy_nonce }
+    assert inline_scripts.all? { |script| script["nonce"] == policy_nonce }
   end
 
   test "project posts do not track a blog page view and omit the show page badge" do

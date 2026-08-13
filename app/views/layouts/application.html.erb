@@ -40,7 +40,7 @@
       <meta property="article:author" content="<%= page_meta[:author] %>">
     <% end %>
     <% page_meta.fetch(:structured_data).each do |structured_data| %>
-      <script type="application/ld+json"><%= raw(json_escape(JSON.generate(structured_data))) %></script>
+      <%= javascript_tag raw(json_escape(JSON.generate(structured_data))), type: "application/ld+json", nonce: true %>
     <% end %>
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="<%= application_name %>">

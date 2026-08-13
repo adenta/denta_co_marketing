@@ -9,6 +9,16 @@ vite_websocket_origin = "#{ViteRuby.config.protocol == "https" ? "wss" : "ws"}:/
 vite_localhost_origin = "#{ViteRuby.config.protocol}://localhost:#{ViteRuby.config.port}"
 vite_localhost_websocket_origin = "#{ViteRuby.config.protocol == "https" ? "wss" : "ws"}://localhost:#{ViteRuby.config.port}"
 
+module ContentSecurityPolicy
+  # @hotwired/turbo 8.0.23 injects this fixed progress-bar stylesheet. The
+  # explicit hash also avoids Chromium reports when Turbo parses cached HTML.
+  TURBO_PROGRESS_BAR_STYLE_HASH = "'sha256-WAyOw4V+FqDc35lQPyRADLBWbuNK8ahvYEaQIYF1+Ps='".freeze
+
+  # react-player 3.4.0 uses youtube-video-element 1.9.0, which injects a fixed
+  # stylesheet into its shadow root without exposing a nonce hook.
+  YOUTUBE_VIDEO_ELEMENT_STYLE_HASH = "'sha256-MfsPLRug/nu3YOdJ35iMVDhjk7V/W1KXCVSi27acOz4='".freeze
+end
+
 Rails.application.configure do
   config.content_security_policy do |policy|
     turnstile_origin = "https://challenges.cloudflare.com"
@@ -25,7 +35,9 @@ Rails.application.configure do
     policy.object_src :none
     policy.report_uri "/csp-violation-reports" unless Rails.env.development?
     policy.script_src :self, turnstile_origin, youtube_origin
-    policy.style_src :self, :unsafe_inline
+    policy.style_src :self,
+      ContentSecurityPolicy::TURBO_PROGRESS_BAR_STYLE_HASH,
+      ContentSecurityPolicy::YOUTUBE_VIDEO_ELEMENT_STYLE_HASH
     policy.style_src_attr :unsafe_inline
 
     if Rails.env.development?
