@@ -2,7 +2,7 @@
 title: Codex Blocks Fast Mode with an API Key on Desktop
 excerpt: I ran a matrix of Codex configurations to find out why Fast mode works in the CLI but not in the Desktop app with an API key.
 published_on: 2026-08-13
-draft: true
+featured: true
 tags:
   - ai
   - codex
