@@ -26,7 +26,7 @@ class WritingsController < ApplicationController
         subscribedTitle: I18n.t("blog_subscriptions.card.subscribed_title"),
         subscribedDescription: I18n.t("blog_subscriptions.card.subscribed_description"),
         resetLabel: I18n.t("blog_subscriptions.card.reset_label"),
-        turnstileSiteKey: ENV["CLOUDFLARE_TURNSTILE_SITE_KEY"],
+        turnstileSiteKey: ENV["CLOUDFLARE_TURNSTILE_SITEKEY"],
         verificationRequiredMessage: I18n.t("blog_subscriptions.card.verification_required"),
         unavailableMessage: I18n.t("blog_subscriptions.card.unavailable")
       }

@@ -157,6 +157,35 @@ class CodexSetupScriptTest < ActiveSupport::TestCase
     end
   end
 
+  test "loads local turnstile credentials from the project 1password item" do
+    with_fake_codex_app do |root|
+      root.join(".kamal/secrets").write(<<~SECRETS)
+        SECRETS=$(kamal secrets fetch --adapter 1password --account ACCOUNT123 --from Personal/denta_co_marketing CLOUDFLARE_TURNSTILE_SITEKEY CLOUDFLARE_TURNSTILE_SECRET_KEY)
+        CLOUDFLARE_TURNSTILE_SITEKEY=$(kamal secrets extract CLOUDFLARE_TURNSTILE_SITEKEY \${SECRETS})
+        CLOUDFLARE_TURNSTILE_SECRET_KEY=$(kamal secrets extract CLOUDFLARE_TURNSTILE_SECRET_KEY \${SECRETS})
+      SECRETS
+      write_fake_op(
+        root,
+        fields: { "OPENROUTER_API_KEY" => "test-openrouter-key" },
+        revealed_fields: {
+          "CLOUDFLARE_TURNSTILE_SITEKEY" => "test-sitekey",
+          "CLOUDFLARE_TURNSTILE_SECRET_KEY" => "test-secret-key"
+        },
+      )
+
+      stdout, stderr, status = run_setup_script(root, "--skip-models")
+
+      assert status.success?, "expected setup script to succeed, stderr: #{stderr}"
+      assert_match "CLOUDFLARE_TURNSTILE_SECRET_KEY,CLOUDFLARE_TURNSTILE_SITEKEY", stdout
+      assert_match(/^CLOUDFLARE_TURNSTILE_SITEKEY=test-sitekey$/, root.join(".env").read)
+      assert_match(/^CLOUDFLARE_TURNSTILE_SECRET_KEY=test-secret-key$/, root.join(".env").read)
+      assert_includes(
+        rails_log_lines(root, "op-args.log"),
+        "item get denta_co_marketing --vault Personal --fields CLOUDFLARE_TURNSTILE_SITEKEY --reveal --account ACCOUNT123",
+      )
+    end
+  end
+
   test "probes forward when the preferred port pair is occupied" do
     with_fake_codex_app do |root|
       preferred = Setup::LocalDevPorts.preferred_ports_for_root(root.to_s)
@@ -290,7 +319,7 @@ class CodexSetupScriptTest < ActiveSupport::TestCase
     FileUtils.chmod(0o755, path)
   end
 
-  def write_fake_op(root, openrouter_api_key: nil, fields: nil)
+  def write_fake_op(root, openrouter_api_key: nil, fields: nil, revealed_fields: nil)
     path = root.join("tool-bin/op")
     values = (fields || {}).dup
     values["OPENROUTER_API_KEY"] = openrouter_api_key if openrouter_api_key
@@ -301,6 +330,13 @@ class CodexSetupScriptTest < ActiveSupport::TestCase
         end
       },
     )
+    revealed_field_cases = (revealed_fields || {}).map do |field_name, value|
+      <<~CASE.chomp
+        #{field_name})
+          printf '%s\\n' #{value.inspect}
+          ;;
+      CASE
+    end.join("\n")
 
     File.write(path, <<~BASH)
       #!/usr/bin/env bash
@@ -312,6 +348,13 @@ class CodexSetupScriptTest < ActiveSupport::TestCase
       if [[ "${1:-}" == "item" && "${2:-}" == "get" ]]; then
         if [[ " $* " == *" --format json "* ]]; then
           printf '%s\\n' #{item_json.inspect}
+          exit 0
+        fi
+
+        if [[ " $* " == *" --fields "* ]]; then
+          case "\${7:-}" in
+      #{revealed_field_cases}
+          esac
           exit 0
         fi
 

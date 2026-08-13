@@ -7,6 +7,8 @@ readonly ENV_FILE="$ROOT/.env"
 readonly ONEPASSWORD_VAULT="Personal"
 readonly ONEPASSWORD_ITEM="codex_local_workspace"
 readonly LOCAL_ENV_EXCLUDED_KEYS="SECRET_KEY_BASE,GITHUB_TOKEN"
+readonly KAMAL_SECRETS_FILE="$ROOT/.kamal/secrets"
+readonly PROJECT_LOCAL_ENV_KEYS="CLOUDFLARE_TURNSTILE_SITEKEY,CLOUDFLARE_TURNSTILE_SECRET_KEY"
 readonly LOCAL_FAVICON_DIR="$ROOT/public/codex-local-favicons"
 readonly LOCAL_FAVICON_PNG="$LOCAL_FAVICON_DIR/favicon.png"
 readonly LOCAL_FAVICON_SVG="$LOCAL_FAVICON_DIR/favicon.svg"
@@ -64,11 +66,25 @@ seed_local_env_from_onepassword() {
     vault = ARGV.fetch(1)
     item = ARGV.fetch(2)
     exclude_keys = ARGV.fetch(3).split(",").reject(&:empty?)
+    kamal_secrets_path = ARGV.fetch(4)
+    project_keys = ARGV.fetch(5).split(",").reject(&:empty?)
     assignments = Setup::OnePasswordSecretResolver.fetch_env_values_from_item(
       vault: vault,
       item: item,
       exclude_keys: exclude_keys,
     )
+
+    if (source = Setup::OnePasswordSecretResolver.source_from_kamal_secrets(kamal_secrets_path))
+      project_keys.each do |key|
+        value = Setup::OnePasswordSecretResolver.fetch_field(
+          key,
+          vault: source.vault,
+          item: source.item,
+          account: source.account,
+        )
+        assignments[key] = value if !value.nil? && !value.empty?
+      end
+    end
 
     lines = File.exist?(env_path) ? File.readlines(env_path, chomp: false) : []
 
@@ -85,7 +101,7 @@ seed_local_env_from_onepassword() {
 
     File.write(env_path, lines.join)
     print assignments.keys.sort.join(",")
-  ' "$ENV_FILE" "$ONEPASSWORD_VAULT" "$ONEPASSWORD_ITEM" "$LOCAL_ENV_EXCLUDED_KEYS"
+  ' "$ENV_FILE" "$ONEPASSWORD_VAULT" "$ONEPASSWORD_ITEM" "$LOCAL_ENV_EXCLUDED_KEYS" "$KAMAL_SECRETS_FILE" "$PROJECT_LOCAL_ENV_KEYS"
 }
 
 read_env_value() {
@@ -213,7 +229,7 @@ ensure_local_favicon
 require_command bundle
 require_command npm
 
-log_step "Seeding .env from 1Password (Personal/codex_local_workspace)"
+log_step "Seeding .env from 1Password workspace and project items"
 seeded_keys="$(seed_local_env_from_onepassword)"
 if [[ -n "$seeded_keys" ]]; then
   printf 'Updated .env values from 1Password: %s\n' "$seeded_keys"

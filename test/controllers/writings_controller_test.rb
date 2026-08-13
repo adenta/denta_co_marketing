@@ -1,6 +1,15 @@
 require "test_helper"
 
 class WritingsControllerTest < ActionDispatch::IntegrationTest
+  setup do
+    @previous_turnstile_sitekey = ENV["CLOUDFLARE_TURNSTILE_SITEKEY"]
+    ENV["CLOUDFLARE_TURNSTILE_SITEKEY"] = "test-turnstile-sitekey"
+  end
+
+  teardown do
+    ENV["CLOUDFLARE_TURNSTILE_SITEKEY"] = @previous_turnstile_sitekey
+  end
+
   test "writing index is publicly accessible and renders a unified post list" do
     get writing_path
 
@@ -25,6 +34,7 @@ class WritingsControllerTest < ActionDispatch::IntegrationTest
     assert_includes @response.body, 'aria-label="Primary"'
     assert_includes @response.body, "&quot;title&quot;:&quot;Subscribe for new posts&quot;"
     assert_includes @response.body, "&quot;createPath&quot;:&quot;/api/v1/blog_subscriptions&quot;"
+    assert_includes @response.body, "&quot;turnstileSiteKey&quot;:&quot;test-turnstile-sitekey&quot;"
   end
 
   test "projects path redirects to writing" do
