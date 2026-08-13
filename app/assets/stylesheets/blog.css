@@ -192,6 +192,17 @@
   box-shadow: 0 10px 30px color-mix(in oklab, black 5%, transparent);
 }
 
+.blog-prose > p:has(> img[src="/images/blog/codex-fast-mode/gotta-go-fast.gif"]:only-child) {
+  float: none;
+  width: min(14rem, 70%);
+  margin: 1.5rem auto 0.5rem;
+}
+
+.blog-prose > p:has(> img[src="/images/blog/codex-fast-mode/gotta-go-fast.gif"]:only-child) + p {
+  margin-top: 0;
+  text-align: center;
+}
+
 @media (min-width: 768px) {
   .blog-prose > p:first-child:has(> img:only-child) {
     float: right;
