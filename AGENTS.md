@@ -27,3 +27,11 @@
 - Match the existing `content/blog/*.md` voice: direct, concrete, slightly opinionated, and grounded in the actual business or operational problem.
 - Do not use phrases like "the idea was simple" / "X was simple" / "the execution was not simple." That framing does not match the house voice.
 - Avoid generic startup-demo language when a sharper, more specific description of the system, audience, or operational constraint is available.
+
+## Production deployment
+
+- Use GitHub-hosted Actions for tests and image builds, not the production server. Never deploy without approval. Verify the full main commit, passing CI and private GHCR digest first.
+- Use Kamal 2.10.1 from the personal space on Love. Unlock `DENTA_CO_MARKETING_DEPLOYMENT`. Keep only environment references in `.kamal/secrets`; never print secrets or `kamal config`, enable shell tracing, or pass tokens in command arguments. The SSH key is a file, not an environment variable.
+- Use the pinned `apps@127.0.0.1:22222` endpoint with a short-lived SSH agent. Check the rootless context, pull via `docker login --password-stdin` with a temporary private Docker config under `/run/user/2003` and the rootless socket, then verify the digest before `kamal app boot --version FULL_SHA`. Do not build on Love or prune the shared daemon.
+- The rootless `denta_co_marketing_storage` volume holds live SQLite databases and uploads. Never replace it with the pre-migration system Docker volume. Check migration compatibility before rollback and allow enough memory for overlapping Rails containers.
+- Verify `kamal app details`, the three HTTPS `/up` endpoints and rendered public pages externally. Love itself cannot use public-IP forwarding. Do not restart the shared proxy or other applications.
